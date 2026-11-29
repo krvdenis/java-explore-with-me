@@ -3,10 +3,14 @@ package ru.practicum.user.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.NoArgsConstructor;
 import lombok.Value;
 
+@Builder
 @Value
+@AllArgsConstructor
 @NoArgsConstructor(force = true)
 public class NewUserRequest {
 

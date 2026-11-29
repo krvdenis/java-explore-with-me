@@ -78,6 +78,23 @@ public class AdminUserServiceImpl implements AdminUserService, UserDetailsServic
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public boolean existsByEmail(String email) {
+        return userRepository.existsByEmailIgnoreCase(email);
+    }
+
+    @Override
+    public UserDto createSuperAdmin(NewUserRequest newUserRequest) {
+        log.info("Создание супер-администратора с email = {} в БД", newUserRequest.getEmail());
+        String encodePassword = passwordEncoder.encode(newUserRequest.getPassword());
+        User user = UserMapper.mapToUser(newUserRequest, encodePassword);
+        user.setRole(UserRole.SUPER_ADMIN);
+        UserDto userDto = UserMapper.mapToDto(userRepository.save(user));
+        log.info("Супер-администратор успешно создан с ID {}", userDto.getId());
+        return userDto;
+    }
+
+    @Override
     public void rejectRequest(long requestId) {
         RegistrationRequest request = registrationRequestService.findById(requestId);
         if (request.getStatus() != RegistrationStatus.PENDING) {
