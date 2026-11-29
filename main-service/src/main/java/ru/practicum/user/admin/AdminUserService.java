@@ -28,5 +28,5 @@ public interface AdminUserService {
 
     boolean existsByEmail(String email);
 
-    UserDto createSuperAdmin(NewUserRequest newUserRequest);
+    void createSuperAdmin(NewUserRequest newUserRequest);
 }

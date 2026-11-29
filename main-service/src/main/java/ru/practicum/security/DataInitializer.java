@@ -23,11 +23,11 @@ public class DataInitializer implements CommandLineRunner {
 
         if (!adminUserService.existsByEmail(adminEmail)) {
             log.info("Супер-администратор по умолчанию не найден. Запуск инициализации...");
-            NewUserRequest adminRequest = new NewUserRequest(
-                    adminProperties.getName(),
-                    adminEmail,
-                    adminProperties.getPassword()
-            );
+            NewUserRequest adminRequest = NewUserRequest.builder()
+                    .email(adminEmail)
+                    .name(adminProperties.getName())
+                    .password(adminProperties.getPassword())
+                    .build();
             adminUserService.createSuperAdmin(adminRequest);
         } else {
             log.debug("Супер-администратор по умолчанию ({}) уже существует в БД.", adminEmail);
