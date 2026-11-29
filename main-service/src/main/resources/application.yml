@@ -26,6 +26,10 @@ spring:
   mail:
     host: mailhog
     port: 1025
+  data:
+    redis:
+      host: redis
+      port: 6379
 
 server:
   port: 8080
@@ -34,6 +38,10 @@ app:
   jwt:
     secret: "v-super-secret-key-32-characters-minimum-for-ewm-project-2026"
     expiration-ms: 3600000
+  admin:
+    email: ${APP_ADMIN_EMAIL:admin@ewm.ru}
+    name: ${APP_ADMIN_NAME:Super Admin}
+    password: ${APP_ADMIN_PASSWORD:admin123}
 
 logging:
   level:

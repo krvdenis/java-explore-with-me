@@ -25,4 +25,8 @@ public interface AdminUserService {
     User getCurrentAdmin();
 
     void updateRole(long userId, UserRole newRole);
+
+    boolean existsByEmail(String email);
+
+    UserDto createSuperAdmin(NewUserRequest newUserRequest);
 }

@@ -6,19 +6,21 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 import ru.practicum.security.jwt.JwtAuthenticationFilter;
 import ru.practicum.security.jwt.JwtUtils;
+import ru.practicum.security.jwt.TokenBlacklistService;
 import ru.practicum.user.admin.AdminUserService;
 import ru.practicum.user.model.UserRole;
 
@@ -30,16 +32,19 @@ public class SecurityConfig {
     HandlerExceptionResolver resolver;
     JwtUtils jwtUtils;
     JwtAuthenticationFilter jwtAuthFilter;
+    TokenBlacklistService blacklistService;
 
     public SecurityConfig(AuthenticationConfiguration authenticationConfiguration,
                           AdminUserService userService,
                           @Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolver,
                           JwtUtils jwtUtils,
-                          JwtAuthenticationFilter jwtAuthFilter) {
+                          JwtAuthenticationFilter jwtAuthFilter,
+                          TokenBlacklistService blacklistService) {
         this.authenticationConfiguration = authenticationConfiguration;
         this.resolver = resolver;
         this.jwtUtils = jwtUtils;
         this.jwtAuthFilter = jwtAuthFilter;
+        this.blacklistService = blacklistService;
     }
 
     @Bean
@@ -73,10 +78,15 @@ public class SecurityConfig {
                         .logoutUrl("/logout")
                         .clearAuthentication(true)
                         .logoutSuccessHandler((request, response, authentication) -> {
+                            String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
+                            if (StringUtils.hasText(authHeader) && authHeader.startsWith("Bearer ")) {
+                                String token = authHeader.substring(7);
+                                blacklistService.blacklistToken(token);
+                            }
                             response.setContentType("application/json;charset=UTF-8");
                             response.setStatus(HttpServletResponse.SC_OK);
-                            response.getWriter().write("{\"message\": \"Logout successful. Please delete your " +
-                                    "token from client storage.\"}");
+                            response.getWriter().write("{\"message\": \"Logout successful. Token has been " +
+                                    "revoked.\"}");
                         })
                 )
                 .exceptionHandling(exception -> exception
