@@ -20,10 +20,6 @@ import java.util.Date;
 public class JwtUtils {
     JwtProperties jwtProperties;
 
-    private SecretKey getSigningKey() {
-        byte[] keyBytes = jwtProperties.getSecret().getBytes(StandardCharsets.UTF_8);
-        return Keys.hmacShaKeyFor(keyBytes);
-    }
 
     public String generateToken(String email) {
         Date now = new Date();
@@ -57,5 +53,10 @@ public class JwtUtils {
             log.error("Невалидный JWT токен: {}", e.getMessage());
         }
         return false;
+    }
+
+    private SecretKey getSigningKey() {
+        byte[] keyBytes = jwtProperties.getSecret().getBytes(StandardCharsets.UTF_8);
+        return Keys.hmacShaKeyFor(keyBytes);
     }
 }

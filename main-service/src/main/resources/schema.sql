@@ -1,6 +1,5 @@
 CREATE TABLE IF NOT EXISTS users(
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
---    уменьшить ограничения
     email VARCHAR(254) NOT NULL UNIQUE,
     name VARCHAR(250) NOT NULL,
     password VARCHAR(100) NOT NULL,

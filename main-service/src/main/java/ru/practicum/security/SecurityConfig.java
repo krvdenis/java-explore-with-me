@@ -24,10 +24,8 @@ import ru.practicum.user.model.UserRole;
 
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SecurityConfig {
-    AdminUserService userService;
     AuthenticationConfiguration authenticationConfiguration;
     HandlerExceptionResolver resolver;
     JwtUtils jwtUtils;
@@ -39,7 +37,6 @@ public class SecurityConfig {
                           JwtUtils jwtUtils,
                           JwtAuthenticationFilter jwtAuthFilter) {
         this.authenticationConfiguration = authenticationConfiguration;
-        this.userService = userService;
         this.resolver = resolver;
         this.jwtUtils = jwtUtils;
         this.jwtAuthFilter = jwtAuthFilter;

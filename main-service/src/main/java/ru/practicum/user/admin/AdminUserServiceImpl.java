@@ -199,8 +199,7 @@ public class AdminUserServiceImpl implements AdminUserService, UserDetailsServic
 
     @Override
     @Transactional(readOnly = true)
-    public UserDetails loadUserByUsername(String email)
-            throws UsernameNotFoundException {
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
 
         log.info("Загрузка пользователя для Spring Security по email: {}", email);
 
