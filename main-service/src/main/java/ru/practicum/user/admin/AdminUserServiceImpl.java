@@ -138,6 +138,7 @@ public class AdminUserServiceImpl implements AdminUserService, UserDetailsServic
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "users", key = "#id")
     public User getUserById(long id) {
         log.info("Запрос на получение информации о пользователе с ID {}", id);
 

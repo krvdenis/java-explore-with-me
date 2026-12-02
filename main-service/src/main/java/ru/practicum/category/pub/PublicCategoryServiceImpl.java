@@ -4,6 +4,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -26,6 +27,7 @@ public class PublicCategoryServiceImpl implements PublicCategoryService {
     CategoryRepository categoryRepository;
 
     @Override
+    @Cacheable(value = "categories", key = "#id")
     public CategoryDto getCategoryDtoById(long id) {
         return CategoryMapper.mapToDto(getCategoryById(id));
     }
@@ -44,6 +46,7 @@ public class PublicCategoryServiceImpl implements PublicCategoryService {
     }
 
     @Override
+    @Cacheable(value = "categories_list", key = "#from + '_' + #size")
     public List<CategoryDto> getCategories(int from, int size) {
         log.info("Получение списка категорий");
 
