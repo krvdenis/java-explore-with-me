@@ -5,6 +5,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -49,6 +50,7 @@ public class AdminEventServiceImpl implements AdminEventService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "events", key = "#id")
     public EventFullDto updateEvent(long id, UpdateEventAdminRequest updateEventAdminRequest) {
         log.info("Получен запрос администратора на обновление события с ID: {}", id);
 

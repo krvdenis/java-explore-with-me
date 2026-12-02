@@ -11,6 +11,8 @@ import lombok.Setter;
 import lombok.ToString;
 import lombok.experimental.FieldDefaults;
 
+import java.io.Serializable;
+
 @Embeddable
 @Getter
 @Setter
@@ -19,7 +21,9 @@ import lombok.experimental.FieldDefaults;
 @AllArgsConstructor
 @ToString
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class Location {
+public class Location implements Serializable {
+    static final long serialVersionUID = 1L;
+
     @Column(name = "lat", nullable = false)
     Float lat;
 
