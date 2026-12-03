@@ -4,6 +4,8 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.event.common.EventState;
@@ -37,6 +39,7 @@ public class RequestServiceImpl implements RequestService {
     SecurityChecker securityChecker;
 
     @Override
+    @CacheEvict(value = "own_requests_list", key = "#userId")
     public ParticipationRequestDto create(long userId, long eventId) {
         log.info("Получен запрос на создание заявки на участие от пользователя ID: {} для события ID: {}", userId,
                 eventId);
@@ -80,10 +83,9 @@ public class RequestServiceImpl implements RequestService {
     }
 
     @Override
+    @Cacheable(value = "own_requests_list", key = "#userId")
     public List<ParticipationRequestDto> getAll(long userId) {
         log.info("Получен запрос на получение всех заявок пользователя с ID: {}", userId);
-
-        securityChecker.checkResourceOwner(userId);
 
         List<ParticipationRequest> requests = requestRepository.findAllByRequesterIdOrderByCreatedDesc(userId);
         log.info("Найдено {} заявок пользователя с ID: {}", requests.size(), userId);
@@ -94,6 +96,7 @@ public class RequestServiceImpl implements RequestService {
     }
 
     @Override
+    @CacheEvict(value = "own_requests_list", key = "#userId")
     public ParticipationRequestDto cancelRequestById(long userId, long requestId) {
         log.info("Получен запрос от пользователя с ID: {} на отмену заявки с ID: {}", userId, requestId);
 
@@ -137,6 +140,7 @@ public class RequestServiceImpl implements RequestService {
     }
 
     @Override
+    @CacheEvict(value = "own_requests_list", allEntries = true)
     public EventRequestStatusUpdateResult changeRequestsStatusByInitiatorEvent(
             EventRequestStatusUpdateRequest statusUpdateRequest,
             long availableSlots) {

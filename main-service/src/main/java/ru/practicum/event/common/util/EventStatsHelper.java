@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import ru.practicum.StatsClient;
 import ru.practicum.ViewStatsDto;
+import ru.practicum.event.common.dto.EventFullDto;
 import ru.practicum.event.common.model.Event;
 
 import java.time.LocalDateTime;
@@ -39,6 +40,27 @@ public class EventStatsHelper {
         }
 
         log.info("Для события с ID: {} статистика просмотров отсутствует", event.getId());
+        return 0L;
+    }
+
+    public long getViewsCountForOneEvent(EventFullDto eventDto) {
+        log.info("Запрос количества просмотров для события с ID: {}", eventDto.getId());
+
+        String eventUri = String.format(EVENT_URI_TEMPLATE, eventDto.getId());
+        List<ViewStatsDto> viewStatsDtos = getViewStatsDtos(
+                eventDto.getCreatedOn(),
+                LocalDateTime.now(),
+                List.of(eventUri),
+                true
+        );
+
+        if (viewStatsDtos != null && !viewStatsDtos.isEmpty()) {
+            long hits = viewStatsDtos.getFirst().getHits();
+            log.info("Для события с ID: {} найдено просмотров: {}", eventDto.getId(), hits);
+            return hits;
+        }
+
+        log.info("Для события с ID: {} статистика просмотров отсутствует", eventDto.getId());
         return 0L;
     }
 

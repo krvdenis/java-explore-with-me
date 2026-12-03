@@ -5,6 +5,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,6 +42,7 @@ public class PublicEventServiceImpl implements PublicEventService {
     EventStatsHelper eventStatsHelper;
 
     @Override
+    @Cacheable(value = "events", key = "#id")
     public EventFullDto getPublishedEventDtoById(long id) {
         log.info("Получен публичный запрос на получение события по ID: {}", id);
 
@@ -50,8 +52,6 @@ public class PublicEventServiceImpl implements PublicEventService {
                     return new NotFoundException(String.format("Event with ID %s was not found", id));
                 });
         EventFullDto eventFullDto = EventMapper.mapToFullDto(event);
-        eventFullDto.setViews(eventStatsHelper.getViewsCountForOneEvent(event));
-
         log.info("Получена полная информация о событии с ID {}", event.getId());
 
         return eventFullDto;

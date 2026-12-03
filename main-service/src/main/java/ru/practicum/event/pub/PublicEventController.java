@@ -14,6 +14,7 @@ import ru.practicum.EndpointHitDto;
 import ru.practicum.StatsClient;
 import ru.practicum.event.common.dto.EventFullDto;
 import ru.practicum.event.common.dto.EventShortDto;
+import ru.practicum.event.common.util.EventStatsHelper;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -26,15 +27,19 @@ import static ru.practicum.util.Constants.PATH_EVENTS;
 @RequestMapping(PATH_EVENTS)
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PublicEventController {
-    public static final String APP_NAME = "ewm-main-service";
+    private static final String APP_NAME = "ewm-main-service";
     PublicEventService publicEventService;
     StatsClient statsClient;
+    EventStatsHelper eventStatsHelper;
 
     @GetMapping("/{id}")
     public EventFullDto getPublishedEventById(@PathVariable long id, HttpServletRequest request) {
         log.info("Запрос на получение информации об опубликованном событии с ID {}", id);
         registerHit(request);
-        return publicEventService.getPublishedEventDtoById(id);
+
+        EventFullDto eventFullDto = publicEventService.getPublishedEventDtoById(id);
+        eventFullDto.setViews(eventStatsHelper.getViewsCountForOneEvent(eventFullDto));
+        return eventFullDto;
     }
 
     @GetMapping

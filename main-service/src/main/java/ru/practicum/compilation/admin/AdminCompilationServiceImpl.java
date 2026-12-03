@@ -4,6 +4,9 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.ViewStatsDto;
@@ -41,6 +44,7 @@ public class AdminCompilationServiceImpl implements AdminCompilationService {
     EventStatsHelper eventStatsHelper;
 
     @Override
+    @CacheEvict(value = "compilations_list", allEntries = true)
     public CompilationDto create(NewCompilationDto newCompilationDto) {
         log.info("Получен запрос на создание подборки: {}", newCompilationDto);
 
@@ -91,6 +95,10 @@ public class AdminCompilationServiceImpl implements AdminCompilationService {
     }
 
     @Override
+    @Caching(
+            put = @CachePut(value = "compilations", key = "#id"),
+            evict = @CacheEvict(value = "compilations_list", allEntries = true)
+    )
     public CompilationDto update(long id, UpdateCompilationRequest updateCompilationRequest) {
         log.info("Получен запрос на обновление подборки с ID: {}. Данные запроса: {}", id, updateCompilationRequest);
 
@@ -151,6 +159,10 @@ public class AdminCompilationServiceImpl implements AdminCompilationService {
     }
 
     @Override
+    @Caching(evict = {
+            @CacheEvict(value = "compilations_list", allEntries = true),
+            @CacheEvict(value = "compilations", key = "#id")
+    })
     public void delete(long id) {
         log.info("Получен запрос на удаление подборки с ID: {}", id);
         checkCompilationExists(id);

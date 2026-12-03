@@ -77,6 +77,4 @@ public class AdminUserController {
         log.info("Запрос на удаление пользователя с ID {}", userId);
         adminUserService.deleteUserById(userId);
     }
-
-    //реализовать выдачу админки
 }

@@ -4,6 +4,10 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.category.common.Category;
@@ -24,6 +28,7 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
     AdminEventService adminEventService;
 
     @Override
+    @CacheEvict(value = "categories_list", allEntries = true)
     public CategoryDto createCategory(NewCategoryDto newCategoryDto) {
         log.info("Создание записи с данными новой категории в БД");
 
@@ -34,6 +39,10 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
     }
 
     @Override
+    @Caching(
+            put = @CachePut(value = "categories", key = "#id"),
+            evict = @CacheEvict(value = "categories_list", allEntries = true)
+    )
     public CategoryDto updateCategory(long id, NewCategoryDto updateCategoryDto) {
         log.info("Изменение характеристик категории с ID {}: {}", id, updateCategoryDto);
 
@@ -51,6 +60,10 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
     }
 
     @Override
+    @Caching(evict = {
+            @CacheEvict(value = "categories", key = "#id"),
+            @CacheEvict(value = "categories_list", allEntries = true)
+    })
     public void deleteCategoryById(long id) {
         log.info("Удаляется категория с ID {}", id);
 

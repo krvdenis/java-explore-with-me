@@ -11,6 +11,7 @@ import ru.practicum.category.common.CategoryDto;
 import ru.practicum.user.dto.UserShortDto;
 import ru.practicum.util.Constants;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @Builder
@@ -18,7 +19,9 @@ import java.time.LocalDateTime;
 @Setter
 @ToString
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class EventShortDto {
+public class EventShortDto implements Serializable {
+    static final long serialVersionUID = 1L;
+
     Long id;
     String annotation;
     CategoryDto category;
