@@ -4,6 +4,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -42,6 +43,7 @@ public class PublicCompilationServiceImpl implements PublicCompilationService {
     EventStatsHelper eventStatsHelper;
 
     @Override
+    @Cacheable(value = "compilations", key = "#id")
     public CompilationDto getCompilationById(long id) {
         log.info("Получен запрос на получение подборки с ID: {}", id);
 
@@ -92,6 +94,7 @@ public class PublicCompilationServiceImpl implements PublicCompilationService {
     }
 
     @Override
+    @Cacheable(value = "compilations_list", key = "#pinned" + "_" + "#from" + "_" + "#size")
     public List<CompilationDto> getCompilations(Boolean pinned, int from, int size) {
         log.info("Получен запрос на получение списка подборок. Фильтр pinned: {}, Пагинация: from={}, size={}",
                 pinned, from, size);

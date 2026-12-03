@@ -33,6 +33,8 @@ public class RedisCacheConfig {
                 .withCacheConfiguration("events", defaultConfig.entryTtl(Duration.ofMinutes(2)))
                 // Группа "compilations": данные храним 15 минут
                 .withCacheConfiguration("compilations", defaultConfig.entryTtl(Duration.ofMinutes(15)))
+                // Группа "compilations_list": данные храним 15 минут
+                .withCacheConfiguration("compilations_list", defaultConfig.entryTtl(Duration.ofMinutes(15)))
                 // Группа "own_requests_list": данные динамичные, храним всего 3 минуты
                 .withCacheConfiguration("own_requests_list", defaultConfig.entryTtl(Duration.ofMinutes(3)));
     }
