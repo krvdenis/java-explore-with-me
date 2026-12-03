@@ -27,6 +27,7 @@ import ru.practicum.user.model.UserRole;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SecurityConfig {
     AuthenticationConfiguration authenticationConfiguration;
