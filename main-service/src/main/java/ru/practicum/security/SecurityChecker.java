@@ -18,7 +18,7 @@ import ru.practicum.user.model.User;
 public class SecurityChecker {
     AdminUserService userService;
 
-    public void checkResourceOwner(Long userId) {
+    public boolean checkResourceOwner(Long userId) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication == null || !authentication.isAuthenticated()) {
@@ -33,5 +33,7 @@ public class SecurityChecker {
                     currentEmail, userId);
             throw new AccessDeniedException("Вы не имеете доступа к ресурсам другого пользователя!");
         }
+
+        return true;
     }
 }

@@ -4,6 +4,8 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -78,6 +80,22 @@ public class AdminUserServiceImpl implements AdminUserService, UserDetailsServic
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public boolean existsByEmail(String email) {
+        return userRepository.existsByEmailIgnoreCase(email);
+    }
+
+    @Override
+    public void createSuperAdmin(NewUserRequest newUserRequest) {
+        log.info("Создание супер-администратора с email = {} в БД", newUserRequest.getEmail());
+        String encodePassword = passwordEncoder.encode(newUserRequest.getPassword());
+        User user = UserMapper.mapToUser(newUserRequest, encodePassword);
+        user.setRole(UserRole.SUPER_ADMIN);
+        UserDto userDto = UserMapper.mapToDto(userRepository.save(user));
+        log.info("Супер-администратор успешно создан с ID {}", userDto.getId());
+    }
+
+    @Override
     public void rejectRequest(long requestId) {
         RegistrationRequest request = registrationRequestService.findById(requestId);
         if (request.getStatus() != RegistrationStatus.PENDING) {
@@ -119,6 +137,8 @@ public class AdminUserServiceImpl implements AdminUserService, UserDetailsServic
     }
 
     @Override
+    @Transactional(readOnly = true)
+    @Cacheable(value = "users", key = "#id")
     public User getUserById(long id) {
         log.info("Запрос на получение информации о пользователе с ID {}", id);
 
@@ -149,6 +169,7 @@ public class AdminUserServiceImpl implements AdminUserService, UserDetailsServic
     }
 
     @Override
+    @CacheEvict(value = "users", allEntries = true)
     public void updateRole(long userId, UserRole newRole) {
         log.info("Обновление роли пользователя с ID {}", userId);
 
@@ -164,6 +185,7 @@ public class AdminUserServiceImpl implements AdminUserService, UserDetailsServic
     }
 
     @Override
+    @CacheEvict(value = "users", allEntries = true)
     public void deleteUserById(long id) {
         log.info("Удаление данных пользователя с ID {} из БД", id);
 
@@ -199,6 +221,7 @@ public class AdminUserServiceImpl implements AdminUserService, UserDetailsServic
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "users", key = "#email.toLowerCase()")
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
 
         log.info("Загрузка пользователя для Spring Security по email: {}", email);

@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -41,6 +42,7 @@ public class PrivateRequestController {
     }
 
     @GetMapping
+    @PreAuthorize("@securityChecker.checkResourceOwner(#userId)")
     public List<ParticipationRequestDto> getAllRequests(@PathVariable long userId) {
         log.info("Запрос на получение информации о своих заявках пользователя с ID {} на участие в чужих событиях",
                 userId);

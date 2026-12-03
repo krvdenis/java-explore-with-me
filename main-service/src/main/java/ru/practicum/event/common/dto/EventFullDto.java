@@ -13,6 +13,7 @@ import ru.practicum.event.common.model.embeddable.Location;
 import ru.practicum.user.dto.UserShortDto;
 import ru.practicum.util.Constants;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @Builder
@@ -20,7 +21,9 @@ import java.time.LocalDateTime;
 @Setter
 @ToString
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class EventFullDto {
+public class EventFullDto implements Serializable {
+    static final long serialVersionUID = 1L;
+
     Long id;
     String annotation;
     CategoryDto category;
